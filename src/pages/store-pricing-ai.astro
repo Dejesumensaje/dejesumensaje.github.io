@@ -28,11 +28,6 @@ const overview = [
   { k: 'Constraints', v: 'Prices reach SAP only through scheduled batches, a store can’t print every tag at once, and the client stays anonymous: captures use a neutral skin and sample data.' },
   { k: 'Outcome', v: 'A layout that matches directors’ mental model, a proposal the client validated and development started from, and 46 documented decisions.' },
 ];
-const numbers = [
-  { v: '100', k: 'HQ recommendations a director can receive at once' },
-  { v: '21', k: 'store directors in moderated test sessions' },
-  { v: '46', k: 'design decisions recorded, each with its reason' },
-];
 const FLOOR = { w: 1296, h: 720 };
 const floorPhones = [
   { src: '/assets/f/store-pricing-phone-home.webp', alt: 'The phone app home: Store Walk to edit prices now and send later, or Item Maintenance to send changes instantly.', x: 368, y: 44, width: 270, screenH: 551, radius: 46, island: true, rot: [14, 4, -3] as [number, number, number], depth: 14 },
@@ -69,17 +64,6 @@ const evolution = [
       </div>
     </div>
   </figure>
-
-  <section class="chapter chapter--section wrap" aria-labelledby="ch-numbers" data-reveal>
-    <div class="split">
-      <h2 id="ch-numbers" class="t-h3 split__label">In numbers</h2>
-      <div class="columns3 numbers split__body">
-        {numbers.map((n) => (
-          <div><p class="t-display">{n.v}</p><p class="t-muted">{n.k}</p></div>
-        ))}
-      </div>
-    </div>
-  </section>
 
   <section class="chapter wrap" aria-labelledby="ch-problem" data-depth="full" data-reveal>
     <div class="split">

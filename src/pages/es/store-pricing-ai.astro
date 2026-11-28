@@ -29,11 +29,6 @@ const overview = [
   { k: 'Restricciones', v: 'Los precios llegan a SAP solo en lotes programados, una tienda no puede imprimir todas las etiquetas de golpe y el cliente es confidencial: las capturas usan una interfaz neutra y datos de muestra.' },
   { k: 'Resultado', v: 'Un diseño que coincide con el modelo mental de los directores, una propuesta que el cliente validó y desde la que arrancó el desarrollo, y 46 decisiones documentadas.' },
 ];
-const numbers = [
-  { v: '100', k: 'recomendaciones de la sede central que un director recibe de golpe' },
-  { v: '21', k: 'directores de tienda en sesiones de prueba moderadas' },
-  { v: '46', k: 'decisiones de diseño documentadas, cada una con su justificación' },
-];
 const FLOOR = { w: 1296, h: 720 };
 const floorPhones = [
   { src: '/assets/f/store-pricing-phone-home.webp', alt: 'La pantalla de inicio de la app en el teléfono: Store Walk para editar precios ahora y enviarlos después, o Item Maintenance para enviar los cambios al instante.', x: 368, y: 44, width: 270, screenH: 551, radius: 46, island: true, rot: [14, 4, -3] as [number, number, number], depth: 14 },
@@ -70,17 +65,6 @@ const evolution = [
       </div>
     </div>
   </figure>
-
-  <section class="chapter chapter--section wrap" aria-labelledby="ch-numbers" data-reveal>
-    <div class="split">
-      <h2 id="ch-numbers" class="t-h3 split__label">En cifras</h2>
-      <div class="columns3 numbers split__body">
-        {numbers.map((n) => (
-          <div><p class="t-display">{n.v}</p><p class="t-muted">{n.k}</p></div>
-        ))}
-      </div>
-    </div>
-  </section>
 
   <section class="chapter wrap" aria-labelledby="ch-problem" data-depth="full" data-reveal>
     <div class="split">
