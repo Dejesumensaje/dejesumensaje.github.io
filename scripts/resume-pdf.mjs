@@ -56,7 +56,12 @@ try {
   const page = await browser.newPage();
   for (const t of targets) {
     await page.goto(`${origin}${t.path}`, { waitUntil: 'networkidle' });
-    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() => {
+      for (const a of document.querySelectorAll('a[href^="/"]')) {
+        a.setAttribute('href', `https://dejesumensaje.com${a.getAttribute('href')}`);
+      }
+      return document.fonts.ready;
+    });
     await page.waitForTimeout(800);
     await page.pdf({ path: t.out, preferCSSPageSize: true, printBackground: true, tagged: true, outline: true });
     console.log(`Résumé PDF → ${t.out}`);
