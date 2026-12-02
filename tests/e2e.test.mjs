@@ -424,6 +424,43 @@ test('footer game loads lazily only after the start action', async () => {
   await context.close();
 });
 
+test('footer game tracks view, start, engagement, sound and end', async () => {
+  const { context, page } = await newPage({ reducedMotion: 'reduce' });
+  await goto(page, '/');
+  await page.locator('footer').scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => document.querySelector('[data-crt]')?.getAttribute('data-state') === 'on');
+
+  await page.locator('[data-crt-start]').click();
+  await page.waitForFunction(() => document.querySelector('[data-crt]')?.getAttribute('data-state') === 'playing');
+  // Wait for the game to leave the title screen (state === 1) before sending real input.
+  const gameFrame = page.frameLocator('[data-crt-game] iframe');
+  await page.waitForTimeout(450);
+  await gameFrame.locator('body').dispatchEvent('pointerdown');
+  await gameFrame.locator('body').press('Escape');
+  await page.waitForFunction(() => document.querySelector('[data-crt]')?.getAttribute('data-state') === 'paused');
+  await page.locator('[data-crt-sound]').click();
+
+  // Resuming after Escape must not emit a duplicate game_start.
+  await page.locator('[data-crt-start]').click();
+  await page.waitForTimeout(150);
+
+  const events = await page.evaluate(() =>
+    Array.from(window.dataLayer ?? [])
+      .map((entry) => Array.from(entry))
+      .filter((entry) => entry[0] === 'event')
+      .map((entry) => ({ name: entry[1], params: entry[2] }))
+  );
+
+  const names = events.map((e) => e.name);
+  assert.ok(names.includes('game_view'), `game_view missing: ${JSON.stringify(names)}`);
+  assert.equal(names.filter((n) => n === 'game_start').length, 1, `game_start must fire once: ${JSON.stringify(names)}`);
+  assert.equal(events.find((e) => e.name === 'game_start')?.params?.trigger, 'click');
+  assert.ok(names.includes('game_engaged'), `game_engaged missing: ${JSON.stringify(names)}`);
+  assert.ok(names.includes('game_sound_toggle'), `game_sound_toggle missing: ${JSON.stringify(names)}`);
+  assert.ok(names.includes('game_end'), `game_end missing: ${JSON.stringify(names)}`);
+  await context.close();
+});
+
 test('side projects and recently played carousels move', async () => {
   const { context, page } = await newPage();
   await goto(page, '/');

@@ -61,8 +61,28 @@ const tail = `
         }
       });
       window.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') { clearAllInputs(); post({ type: 'alborada:escape' }); }
+        if (e.key === 'Escape') { clearAllInputs(); post({ type: 'alborada:escape' }); return; }
+        if (state === 1 && !sentInput && /^(ArrowLeft|ArrowDown|ArrowRight|a|s|d|z|x| |Enter)$/i.test(e.key)) {
+          sentInput = true;
+          post({ type: 'alborada:input' });
+        }
       });
+      window.addEventListener('pointerdown', function () {
+        if (state === 1 && !sentInput) {
+          sentInput = true;
+          post({ type: 'alborada:input' });
+        }
+      }, { passive: true });
+      var sentInput = false;
+      var lastState = typeof state === 'number' ? state : 0;
+      setInterval(function () {
+        if (typeof state !== 'number' || state === lastState) return;
+        lastState = state;
+        if (state === 1) sentInput = false;
+        if (state === 2 || state === 3) {
+          post({ type: 'alborada:outcome', outcome: state === 2 ? 'win' : 'gameover' });
+        }
+      }, 250);
       post({ type: 'alborada:ready' });
     }
   </script>

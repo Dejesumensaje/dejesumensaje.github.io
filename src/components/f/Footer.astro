@@ -40,7 +40,7 @@ const subject = encodeURIComponent(t(lang, 'hola.subject'));
             <span class="crt__dot" aria-hidden="true"></span>
             <div class="crt__glass" aria-hidden="true"></div>
           </div>
-          <button class="crt__start" type="button" data-crt-start data-analytics="game_start" data-analytics-label="alborada">
+          <button class="crt__start" type="button" data-crt-start>
             <span class="sr-only">{t(lang, 'footer.play')}</span>
           </button>
         </div>
@@ -354,10 +354,69 @@ const subject = encodeURIComponent(t(lang, 'hola.subject'));
     const status = document.querySelector<HTMLElement>('[data-crt-status]')!;
     let frame: HTMLIFrameElement | null = null;
     let muted = true;
+    let viewed = false;
+    let started = false;
+    let engaged = false;
+    let endedSinceStart = false;
+    let playStartedAt: number | null = null;
+    let playedMs = 0;
+    let engageTimer = 0;
+
+    const emit = (name: string, params: Record<string, unknown> = {}) => {
+      document.dispatchEvent(
+        new CustomEvent('analytics:track', { detail: { name, params: { label: 'alborada', ...params } } })
+      );
+    };
+    const totalPlayedMs = () => playedMs + (playStartedAt ? Date.now() - playStartedAt : 0);
+    const durationBucket = (ms: number) => {
+      const sec = ms / 1000;
+      if (sec < 10) return '<10s';
+      if (sec < 30) return '10-30s';
+      if (sec < 60) return '30-60s';
+      return '60s+';
+    };
+    const markEngaged = (reason: 'input' | 'time') => {
+      if (engaged) return;
+      engaged = true;
+      window.clearTimeout(engageTimer);
+      engageTimer = 0;
+      emit('game_engaged', { reason });
+    };
+    const beginPlayClock = () => {
+      if (playStartedAt !== null) return;
+      playStartedAt = Date.now();
+      endedSinceStart = false;
+      if (!engaged && !engageTimer) {
+        const remaining = Math.max(0, 15_000 - playedMs);
+        engageTimer = window.setTimeout(() => markEngaged('time'), remaining);
+      }
+    };
+    const pausePlayClock = () => {
+      if (playStartedAt !== null) {
+        playedMs += Date.now() - playStartedAt;
+        playStartedAt = null;
+      }
+      if (engageTimer) {
+        window.clearTimeout(engageTimer);
+        engageTimer = 0;
+      }
+    };
+    const emitEnd = () => {
+      if (!started || endedSinceStart) return;
+      pausePlayClock();
+      endedSinceStart = true;
+      emit('game_end', {
+        duration_bucket: durationBucket(playedMs),
+        sound_on: String(!muted),
+        engaged: String(engaged),
+      });
+    };
 
     const setState = (s: 'off' | 'on' | 'loading' | 'playing' | 'paused') => {
       crt.dataset.state = s;
       label.textContent = s === 'playing' ? (crt.dataset.playing ?? 'PLAYING · ESC') : 'ALBORADA';
+      if (s === 'playing') beginPlayClock();
+      else pausePlayClock();
     };
     const send = (msg: object) => frame?.contentWindow?.postMessage(msg, location.origin);
 
@@ -365,15 +424,21 @@ const subject = encodeURIComponent(t(lang, 'hola.subject'));
     const io = new IntersectionObserver((entries) => {
       if (entries.some((e) => e.isIntersecting) && crt.dataset.state === 'off') {
         setState('on');
+        if (!viewed) {
+          viewed = true;
+          emit('game_view');
+        }
         io.disconnect();
       }
     }, { threshold: 0.4 });
     io.observe(crt.closest('footer') ?? crt);
 
     // The game loads only on the first click (or X); nothing is fetched before.
-    const start = () => {
+    const start = (trigger: 'click' | 'key_x') => {
       // Already loaded: just hand the keyboard back to the game.
       if (frame) { frame.focus(); setState('playing'); return; }
+      started = true;
+      emit('game_start', { trigger });
       setState('loading');
       frame = document.createElement('iframe');
       frame.src = '/play/alborada/?embed=1';
@@ -384,7 +449,8 @@ const subject = encodeURIComponent(t(lang, 'hola.subject'));
 
     window.addEventListener('message', (e) => {
       if (e.origin !== location.origin || !frame || e.source !== frame.contentWindow) return;
-      const type = (e.data as { type?: string })?.type;
+      const data = e.data as { type?: string; outcome?: 'win' | 'gameover' } | null;
+      const type = data?.type;
       if (type === 'alborada:ready') {
         frame.classList.add('is-ready');
         send({ type: 'alborada:mute', muted });
@@ -392,9 +458,14 @@ const subject = encodeURIComponent(t(lang, 'hola.subject'));
         send({ type: 'alborada:start' });
         setState('playing');
         status.textContent = crt.dataset.started ?? '';
+      } else if (type === 'alborada:input') {
+        markEngaged('input');
+      } else if (type === 'alborada:outcome' && data?.outcome) {
+        emit('game_outcome', { outcome: data.outcome, duration_bucket: durationBucket(totalPlayedMs()) });
       } else if (type === 'alborada:escape') {
         // Show the overlay button first: a hidden element can't take focus.
         setState('paused');
+        emitEnd();
         startBtn.focus();
         status.textContent = crt.dataset.left ?? '';
       }
@@ -407,8 +478,9 @@ const subject = encodeURIComponent(t(lang, 'hola.subject'));
     window.addEventListener('focus', () => {
       if (frame && crt.dataset.state === 'playing') setState('paused');
     });
+    window.addEventListener('pagehide', emitEnd);
     startBtn.addEventListener('focus', () => { if (frame) setState('paused'); });
-    startBtn.addEventListener('click', start);
+    startBtn.addEventListener('click', () => start('click'));
 
     // X starts the game while the footer is in view and nothing else wants the key.
     let footerVisible = false;
@@ -419,12 +491,13 @@ const subject = encodeURIComponent(t(lang, 'hola.subject'));
       const t = e.target as HTMLElement;
       if (t.closest('input, textarea, select, [contenteditable="true"]')) return;
       e.preventDefault();
-      start();
+      start('key_x');
     });
 
     soundBtn.addEventListener('click', () => {
       muted = !muted;
       soundBtn.setAttribute('aria-pressed', String(!muted));
+      emit('game_sound_toggle', { sound_on: String(!muted) });
       send({ type: 'alborada:mute', muted });
     });
   }

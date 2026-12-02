@@ -196,6 +196,11 @@ const jsonLd = {
       const labelOf = (el: Element | null) =>
         el?.getAttribute('data-analytics-label') ?? el?.textContent?.trim().replace(/\s+/g, ' ').slice(0, 80) ?? '';
 
+      document.addEventListener('analytics:track', (event) => {
+        const detail = (event as CustomEvent<{ name?: string; params?: Record<string, unknown> }>).detail;
+        if (detail?.name) track(detail.name, detail.params ?? {});
+      });
+
       document.addEventListener('click', (event) => {
         if (!(event instanceof MouseEvent) || event.button !== 0) return;
         const target = event.target;

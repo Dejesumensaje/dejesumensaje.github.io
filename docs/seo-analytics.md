@@ -57,7 +57,12 @@ delegated from clicks:
 | `next_story` | `label` | Next case study |
 | `cv_download` | `label` | CV PDF links |
 | `email_click` | `label` (`header`/`menu`/`footer`) | Email CTAs |
-| `game_start` | `label` (`alborada`) | Footer CRT |
+| `game_view` | `label` (`alborada`) | Footer CRT powers on in viewport |
+| `game_start` | `label` (`alborada`), `trigger` (`click`/`key_x`) | First launch of the footer CRT |
+| `game_engaged` | `label` (`alborada`), `reason` (`input`/`time`) | First real play input or 15s active play |
+| `game_outcome` | `label` (`alborada`), `outcome` (`win`/`gameover`), `duration_bucket` | Game reaches win or game-over state |
+| `game_end` | `label` (`alborada`), `duration_bucket`, `sound_on`, `engaged` | Leaving via `Escape` or `pagehide` |
+| `game_sound_toggle` | `label` (`alborada`), `sound_on` | Footer CRT sound knob |
 | `outbound_click` | `domain`, `label` | Other external links |
 
 All events also send `page_language`, `page_path` and `transport_type: beacon`.
@@ -68,7 +73,8 @@ No PII is sent: labels are page titles or control names.
 Register these as event-scoped custom dimensions in GA4:
 
 `page_language`, `page_path`, `label`, `to_language`, `to_theme`, `mode`,
-`domain`.
+`domain`, `trigger`, `reason`, `outcome`, `duration_bucket`, `sound_on`,
+`engaged`.
 
 Mark the meaningful business events as conversions if needed (for example
 `email_click`, `cv_download`, `case_study_open`).
