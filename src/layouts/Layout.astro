@@ -12,6 +12,7 @@ interface Props {
   ogImageWidth?: number;
   ogImageHeight?: number;
   ogType?: 'website' | 'article';
+  pageType?: 'WebPage' | 'ProfilePage';
   noindex?: boolean;
 }
 
@@ -28,6 +29,7 @@ const {
   ogImageWidth = 1000,
   ogImageHeight = 750,
   ogType = 'website',
+  pageType = 'WebPage',
   noindex = false,
 } = Astro.props;
 
@@ -39,6 +41,25 @@ const siteURL = new URL('/', site).href;
 const personID = `${siteURL}#person`;
 const websiteID = `${siteURL}#website`;
 const webPageID = `${canonicalURL}#webpage`;
+const webPageNode: Record<string, unknown> = {
+  '@type': pageType,
+  '@id': webPageID,
+  url: canonicalURL,
+  name: title,
+  description,
+  inLanguage: lang,
+  isPartOf: { '@id': websiteID },
+  about: { '@id': personID },
+  primaryImageOfPage: {
+    '@type': 'ImageObject',
+    url: ogImage,
+    width: ogImageWidth,
+    height: ogImageHeight,
+  },
+};
+if (pageType === 'ProfilePage') {
+  webPageNode.mainEntity = { '@id': personID };
+}
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -46,14 +67,40 @@ const jsonLd = {
       '@type': 'Person',
       '@id': personID,
       name: 'William Montoya',
-      jobTitle: 'Senior Product Designer',
+      alternateName: 'dejesumensaje',
+      jobTitle: lang === 'es' ? 'Diseñador de producto senior' : 'Senior Product Designer',
+      description:
+        lang === 'es'
+          ? 'Diseñador de producto senior especializado en sistemas de diseño, prototipado con IA y productos complejos.'
+          : 'Senior Product Designer specializing in design systems, AI prototyping and complex digital products.',
       url: siteURL,
       image: 'https://dejesumensaje.com/assets/william-montoya.jpg',
       email: 'mailto:william@dejesumensaje.com',
       worksFor: { '@type': 'Organization', name: 'Globant' },
+      alumniOf: [
+        { '@type': 'CollegeOrUniversity', name: 'Universidad de los Andes' },
+        { '@type': 'CollegeOrUniversity', name: 'Universidad de Antioquia' },
+      ],
+      knowsAbout: [
+        'Product Design',
+        'Design Systems',
+        'Design Tokens',
+        'Design Engineering',
+        'AI Prototyping',
+        'Information Architecture',
+        'Usability Testing',
+        'Accessibility (WCAG 2.2)',
+        'Interaction Design',
+      ],
       knowsLanguage: ['es', 'en'],
       address: { '@type': 'PostalAddress', addressLocality: 'Medellín', addressCountry: 'CO' },
-      sameAs: ['https://www.linkedin.com/in/dejesumensaje/', 'https://medium.com/@dejesumensaje'],
+      sameAs: [
+        'https://www.linkedin.com/in/dejesumensaje/',
+        'https://medium.com/@dejesumensaje',
+        'https://catedra.dejesumensaje.com/',
+        'https://alucine.co/',
+        'https://backloggd.com/u/dejesumensaje/',
+      ],
     },
     {
       '@type': 'WebSite',
@@ -64,17 +111,7 @@ const jsonLd = {
       author: { '@id': personID },
       publisher: { '@id': personID },
     },
-    {
-      '@type': 'WebPage',
-      '@id': webPageID,
-      url: canonicalURL,
-      name: title,
-      description,
-      inLanguage: lang,
-      isPartOf: { '@id': websiteID },
-      about: { '@id': personID },
-      primaryImageOfPage: { '@type': 'ImageObject', url: ogImage },
-    },
+    webPageNode,
   ],
 };
 ---

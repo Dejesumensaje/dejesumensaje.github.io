@@ -10,10 +10,10 @@ const now = [
   { k: 'Practice', v: 'Turning complex problems into clear flows, prototyping in code, and aligning business, design and engineering.' },
 ];
 const jobs = [
-  { org: 'Globant / Deloitte', role: 'Senior Product Designer', what: 'Design systems, pricing tools and AI governance for Deloitte’s restaurant and retail products (KFC, Pizza Hut).', when: '2024–present' },
+  { org: 'Globant / Deloitte', role: 'Senior Product Designer', what: '<a class="link" href="/design-system-ai-agents">Design systems</a>, <a class="link" href="/store-pricing-ai">pricing tools</a> and AI governance for Deloitte’s restaurant and retail products (KFC, Pizza Hut).', when: '2024–present' },
   { org: 'Globant / CashPak', role: 'UX Designer', what: 'Designed Pako, a digital wallet for Central America, and ran usability tests in Nicaragua and El Salvador.', when: '2023–2024' },
   { org: 'Globant / Blackboard', role: 'Product Designer', what: 'Redesigned student–instructor communication, including the course inbox, announcements and messaging.', when: '2022–2023' },
-  { org: 'Ministry of Education, Colombia', role: 'UX Lead', what: 'Led the redesign of Colombia Aprende and Aprender Digital, national platforms that reached 3.5 million users at the pandemic peak, with a team of 18.', when: '2019–2021' },
+  { org: 'Ministry of Education, Colombia', role: 'UX Lead', what: 'Led the redesign of <a class="link" href="/colombia-aprende">Colombia Aprende</a> and <a class="link" href="/aprender-digital">Aprender Digital</a>, national platforms that reached 3.5 million users at the pandemic peak, with a team of 18.', when: '2019–2021' },
 ];
 const tools = [
   { t: 'AI as a thinking and exploration partner', b: 'I use Claude, ChatGPT, and Kimi to synthesize research, test hypotheses, and catch edge cases before designing. Then I check what holds up with users and drop what doesn’t.' },
@@ -34,8 +34,9 @@ const games = [
 ---
 
 <Layout
-  title="About — William Montoya"
-  description="UX designer, journalist and educator. Designing digital products around how people make them their own."
+  title="About William Montoya — Product Designer & Educator"
+  description="Senior Product Designer at Globant (Deloitte), journalist and Universidad de Antioquia lecturer. Design systems, AI workflows and human-centered tech."
+  pageType="ProfilePage"
 >
   <!-- Header -->
   <header class="about-head wrap">
@@ -92,7 +93,7 @@ const games = [
                 <h3 class="t-h3">{j.org}</h3>
                 <p class="t-muted">{j.role}</p>
               </div>
-              <p class="exp__what">{j.what}</p>
+              <p class="exp__what" set:html={j.what} />
               <p class="t-small t-muted exp__when">{j.when}</p>
             </li>
           ))}

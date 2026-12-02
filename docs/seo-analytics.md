@@ -19,24 +19,28 @@ Every page goes through `src/layouts/Layout.astro`:
 
 `Layout.astro` emits a JSON-LD graph on every page:
 
-- `Person` with `@id` `/#person`.
+- `Person` with `@id` `/#person` (including `alternateName`, `knowsAbout`, `alumniOf` and verified `sameAs` profiles).
 - `WebSite` with `@id` `/#website`.
-- `WebPage` with `@id` `<canonical>#webpage`.
+- `ProfilePage` (with `mainEntity` pointing to `/#person`) on `/`, `/about`, `/resume` and their `/es` counterparts; `WebPage` on all other routes.
 
 `CaseLayout.astro` adds:
 
-- `CreativeWork` for the case study, linked to the Person and WebSite.
+- `CreativeWork` for the case study (with `keywords`, `timeRequired`, `datePublished`, `dateModified` and `ImageObject`), linked to the Person and WebSite.
 - `BreadcrumbList`: Home → Work → Case study.
 
 There must be exactly one `Person` entity per page. Home pages do not add their
 own copy; the graph is global.
 
-## Sitemap and robots
+## Sitemap, robots and AI discovery
 
 - `@astrojs/sitemap` publishes all indexable routes with EN/ES alternates.
 - The build script normalizes the home URL to `https://dejesumensaje.com/`.
 - `robots.txt` points to the sitemap and keeps `/play/` and `/explorations/`
   out of search.
+- `public/llms.txt` provides a concise, NDA-safe Markdown index of the
+  portfolio, case studies and résumé for AI search engines.
+- Case studies ship dedicated `1200×630` Open Graph previews in
+  `public/assets/og/`.
 
 ## Analytics events
 

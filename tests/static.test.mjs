@@ -293,6 +293,17 @@ test('social metadata is localized and complete', () => {
 });
 
 test('structured data is valid and complete', () => {
+  const profileRoutes = new Set(['/', '/about', '/resume', '/es', '/es/about', '/es/resume']);
+  const caseRoutes = new Set([
+    '/store-pricing-ai',
+    '/design-system-ai-agents',
+    '/aprender-digital',
+    '/colombia-aprende',
+    '/es/store-pricing-ai',
+    '/es/design-system-ai-agents',
+    '/es/aprender-digital',
+    '/es/colombia-aprende',
+  ]);
   for (const route of ROUTES) {
     const page = html[route];
     const blocks = [...page.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)];
@@ -304,32 +315,42 @@ test('structured data is valid and complete', () => {
     });
     const types = entities.map((entity) => entity['@type']);
     const lang = LANG_OF(route);
+    const expectedPageType = profileRoutes.has(route) ? 'ProfilePage' : 'WebPage';
     assert.ok(types.includes('Person'), `Person schema on ${route}`);
     assert.ok(types.includes('WebSite'), `WebSite schema on ${route}`);
-    assert.ok(types.includes('WebPage'), `WebPage schema on ${route}`);
+    assert.ok(types.includes(expectedPageType), `${expectedPageType} schema on ${route}`);
     assert.equal(types.filter((type) => type === 'Person').length, 1, `one Person on ${route}`);
 
-    const webPage = entities.find((entity) => entity['@type'] === 'WebPage');
+    const person = entities.find((entity) => entity['@type'] === 'Person');
+    assert.ok(Array.isArray(person.knowsAbout) && person.knowsAbout.length > 0, `Person knowsAbout on ${route}`);
+    assert.ok(Array.isArray(person.alumniOf) && person.alumniOf.length > 0, `Person alumniOf on ${route}`);
+
+    const webPage = entities.find((entity) => entity['@type'] === expectedPageType);
     assert.equal(webPage.url, canonicalFor(route), `schema url on ${route}`);
     assert.equal(webPage.inLanguage, lang, `schema language on ${route}`);
+    if (expectedPageType === 'ProfilePage') {
+      assert.equal(webPage.mainEntity?.['@id'], `${SITE}/#person`, `ProfilePage mainEntity on ${route}`);
+    }
 
-    const isCaseStudy = [
-      '/store-pricing-ai',
-      '/design-system-ai-agents',
-      '/aprender-digital',
-      '/colombia-aprende',
-      '/es/store-pricing-ai',
-      '/es/design-system-ai-agents',
-      '/es/aprender-digital',
-      '/es/colombia-aprende',
-    ].includes(route);
-    if (isCaseStudy) {
+    if (caseRoutes.has(route)) {
       assert.ok(types.includes('CreativeWork'), `CreativeWork schema on ${route}`);
       assert.ok(types.includes('BreadcrumbList'), `BreadcrumbList schema on ${route}`);
+      const work = entities.find((entity) => entity['@type'] === 'CreativeWork');
+      assert.ok(work.keywords, `CreativeWork keywords on ${route}`);
+      assert.match(work.timeRequired ?? '', /^PT\d+M$/, `CreativeWork timeRequired on ${route}`);
+      const ogImage = attr(tags(page, 'meta').find((t) => t.includes('property="og:image"')) ?? '', 'content');
+      assert.ok(ogImage && !ogImage.endsWith('/william-montoya.jpg'), `case-specific og:image on ${route}`);
       const breadcrumbs = entities.find((entity) => entity['@type'] === 'BreadcrumbList');
       assert.equal(breadcrumbs.itemListElement.length, 3, `breadcrumb length on ${route}`);
     }
   }
+});
+
+test('llms.txt is published at the root', async () => {
+  const llms = await readFile(join(ROOT, 'llms.txt'), 'utf8');
+  assert.match(llms, /^# William Montoya/m);
+  assert.match(llms, /https:\/\/dejesumensaje\.com\/design-system-ai-agents/);
+  assert.match(llms, /https:\/\/dejesumensaje\.com\/es\/design-system-ai-agents/);
 });
 
 test('robots.txt keeps demo and game URLs out of search', async () => {

@@ -10,10 +10,10 @@ const now = [
   { k: 'Práctica', v: 'Traducir problemas complejos en flujos claros, prototipar en código y alinear a negocio, diseño e ingeniería.' },
 ];
 const jobs = [
-  { org: 'Globant / Deloitte', role: 'Senior Product Designer', what: 'Sistemas de diseño, herramientas de precios y gobernanza de IA para los productos de Deloitte para restaurantes y retail (KFC, Pizza Hut).', when: '2024–actualidad' },
+  { org: 'Globant / Deloitte', role: 'Senior Product Designer', what: '<a class="link" href="/es/design-system-ai-agents">Sistemas de diseño</a>, <a class="link" href="/es/store-pricing-ai">herramientas de precios</a> y gobernanza de IA para los productos de Deloitte para restaurantes y retail (KFC, Pizza Hut).', when: '2024–actualidad' },
   { org: 'Globant / CashPak', role: 'UX Designer', what: 'Diseñé Pako, una billetera digital para Centroamérica, e hice pruebas de usabilidad en Nicaragua y El Salvador.', when: '2023–2024' },
   { org: 'Globant / Blackboard', role: 'Product Designer', what: 'Rediseñé la comunicación entre estudiantes e instructores: bandeja de entrada de los cursos, anuncios y mensajes.', when: '2022–2023' },
-  { org: 'Ministerio de Educación de Colombia', role: 'UX Lead', what: 'Lideré el rediseño de Colombia Aprende y Aprender Digital, plataformas nacionales que llegaron a 3,5 millones de usuarios en el punto más alto de la pandemia, con un equipo de 18 personas.', when: '2019–2021' },
+  { org: 'Ministerio de Educación de Colombia', role: 'UX Lead', what: 'Lideré el rediseño de <a class="link" href="/es/colombia-aprende">Colombia Aprende</a> y <a class="link" href="/es/aprender-digital">Aprender Digital</a>, plataformas nacionales que llegaron a 3,5 millones de usuarios en el punto más alto de la pandemia, con un equipo de 18 personas.', when: '2019–2021' },
 ];
 const tools = [
   { t: 'IA para pensar y explorar', b: 'Uso Claude, ChatGPT y Kimi para sintetizar investigación, contrastar hipótesis y detectar casos límite antes de diseñar. Después evalúo qué resiste la prueba con usuarios y descarto lo que no sirve.' },
@@ -34,13 +34,14 @@ const games = [
 ---
 
 <Layout
-  title="Sobre mí — William Montoya"
-  description="Diseñador UX, periodista y docente. Diseño productos digitales desde cómo la gente los hace suyos."
+  title="Sobre William Montoya — Diseñador de producto y docente"
+  description="Senior Product Designer en Globant (Deloitte), periodista y docente en la Universidad de Antioquia. Sistemas de diseño, IA y tecnología con enfoque humano."
+  pageType="ProfilePage"
 >
   <!-- Header -->
   <header class="about-head wrap">
     <div class="about-head__title">
-      <RiseTitle lead="Diseño productos digitales desde" accent="cómo la gente los hace suyos" accentBreak />
+      <RiseTitle lead="Diseño productos digitales pensando en" accent="cómo las personas los hacen suyos" accentBreak />
     </div>
 
     <div class="about-intro">
@@ -92,7 +93,7 @@ const games = [
                 <h3 class="t-h3">{j.org}</h3>
                 <p class="t-muted">{j.role}</p>
               </div>
-              <p class="exp__what">{j.what}</p>
+              <p class="exp__what" set:html={j.what} />
               <p class="t-small t-muted exp__when">{j.when}</p>
             </li>
           ))}

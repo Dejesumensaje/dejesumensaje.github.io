@@ -1,0 +1,30 @@
+# William Montoya — Senior Product Designer & Design Systems
+
+> William Montoya (dejesumensaje) is a bilingual (English and Spanish) Senior Product Designer based in Medellín, Colombia, working remotely. With eight years of experience across national education platforms and enterprise retail and restaurant products (Deloitte via Globant, Blackboard, CashPak, Ministry of Education of Colombia), he specializes in design systems, design tokens, React component libraries, AI prototyping and governance for AI coding agents. He is open to senior and staff product design roles.
+
+## Core Pages
+
+- [Portfolio Home (English)](https://dejesumensaje.com/): Overview of selected work, clients and side projects.
+- [Portafolio (Español)](https://dejesumensaje.com/es): Versión en español del portafolio.
+- [About](https://dejesumensaje.com/about): Background in journalism and social design of technology, experience summary, AI-assisted workflow and teaching.
+- [Sobre mí](https://dejesumensaje.com/es/about): Biografía, trayectoria, forma de trabajo y docencia en español.
+- [Résumé (English)](https://dejesumensaje.com/resume): Full career history, skills, teaching and education. Also available as [PDF](https://dejesumensaje.com/assets/cv-william-montoya-2026-en.pdf).
+- [Hoja de vida (Español)](https://dejesumensaje.com/es/resume): Experiencia completa, habilidades, docencia y formación. Disponible en [PDF](https://dejesumensaje.com/assets/cv-william-montoya-2026-es.pdf).
+
+## Case Studies
+
+- [A design system for humans and AI agents](https://dejesumensaje.com/design-system-ai-agents) ([ES](https://dejesumensaje.com/es/design-system-ai-agents)): Turned a Figma design system bypassed by AI demos at Deloitte into a published React npm package, token architecture, Figma Make Kit and portable Claude skill with a deterministic design linter. Reduced lint errors from 1,723 to 0 while expanding coverage from 59 to 137 screens and states.
+- [Prototyping store pricing with AI](https://dejesumensaje.com/store-pricing-ai) ([ES](https://dejesumensaje.com/es/store-pricing-ai)): Built an AI-coded working prototype across desktop and handheld devices for US grocery store pricing (Deloitte). Validated through moderated usability testing with 21 store directors and 46 documented design decisions.
+- [Aprender Digital: offline rural UX](https://dejesumensaje.com/aprender-digital) ([ES](https://dejesumensaje.com/es/aprender-digital)): Designed an offline-first educational content package model for rural teachers in Colombia without reliable internet (Ministry of Education). Shipped a tested MVP in three months.
+- [Colombia Aprende: national UX redesign](https://dejesumensaje.com/colombia-aprende) ([ES](https://dejesumensaje.com/es/colombia-aprende)): Led a team of 18 to redesign Colombia's 17-year-old national education portal (81,000 resources, 70+ microsites, 3.5 million users at the pandemic peak). Content downloads grew 81% in year one.
+
+## Teaching & Publications
+
+- [Cátedra](https://catedra.dejesumensaje.com/): Course archive for Sensory Thinking and Interactive Narrative Lab at Universidad de Antioquia.
+- [Alucine](https://alucine.co/): Digital cultural publication with essays and reviews on film, TV series and video games.
+- [Medium](https://medium.com/@dejesumensaje): Writing on UX, product design and technology.
+
+## Contact
+
+- Email: william@dejesumensaje.com
+- LinkedIn: https://www.linkedin.com/in/dejesumensaje/

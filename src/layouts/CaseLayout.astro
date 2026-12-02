@@ -17,30 +17,44 @@ interface Props {
   noindex?: boolean;
   readFull: string; // e.g. "8 min"
   readTldr: string; // e.g. "1 min"
+  keywords?: string[];
+  datePublished?: string;
+  dateModified?: string;
 }
-const { readFull, readTldr, ...meta } = Astro.props;
+const { readFull, readTldr, keywords, datePublished, dateModified, ...meta } = Astro.props;
 const lang = getLang(Astro.url);
 const site = Astro.site ?? new URL('https://dejesumensaje.com');
 const canonicalURL = new URL(cleanPath(Astro.url.pathname), site).href;
 const caseTitle = meta.title.replace(/ — William Montoya$/, '');
 const caseImage = meta.ogImage ?? 'https://dejesumensaje.com/assets/william-montoya.jpg';
 const siteURL = new URL('/', site).href;
+const readMinutes = readFull.match(/\d+/)?.[0];
+const creativeWork: Record<string, unknown> = {
+  '@type': 'CreativeWork',
+  '@id': `${canonicalURL}#case-study`,
+  headline: caseTitle,
+  description: meta.description,
+  image: {
+    '@type': 'ImageObject',
+    url: caseImage,
+    width: meta.ogImageWidth ?? 1000,
+    height: meta.ogImageHeight ?? 750,
+  },
+  url: canonicalURL,
+  mainEntityOfPage: `${canonicalURL}#webpage`,
+  inLanguage: lang,
+  genre: lang === 'es' ? 'Caso de estudio' : 'Case study',
+  author: { '@id': `${siteURL}#person` },
+  isPartOf: { '@id': `${siteURL}#website` },
+};
+if (keywords?.length) creativeWork.keywords = keywords.join(', ');
+if (readMinutes) creativeWork.timeRequired = `PT${readMinutes}M`;
+if (datePublished) creativeWork.datePublished = datePublished;
+if (dateModified) creativeWork.dateModified = dateModified;
 const caseJsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
-    {
-      '@type': 'CreativeWork',
-      '@id': `${canonicalURL}#case-study`,
-      headline: caseTitle,
-      description: meta.description,
-      image: caseImage,
-      url: canonicalURL,
-      mainEntityOfPage: `${canonicalURL}#webpage`,
-      inLanguage: lang,
-      genre: 'Case study',
-      author: { '@id': `${siteURL}#person` },
-      isPartOf: { '@id': `${siteURL}#website` },
-    },
+    creativeWork,
     {
       '@type': 'BreadcrumbList',
       itemListElement: [
